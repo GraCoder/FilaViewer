@@ -1,0 +1,63 @@
+material {
+    name : viewAxis,
+    requires : [color, uv0, uv1],
+    // UVs carry signed local coordinates and shape parameters, not texture coordinates.
+    flipUV : false,
+    shadingModel : unlit,
+    culling : none,
+    depthCulling : false,
+    depthWrite : false,
+    blending : transparent
+}
+fragment {
+    float axisSegmentDistance(vec2 p, vec2 a, vec2 b) {
+        vec2 ab = b - a;
+        return length(p - a - ab * clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0));
+    }
+
+    float axisGlyphDistance(vec2 p, float axis) {
+        vec2 tl = vec2(-0.32, 0.5);
+        vec2 tr = vec2(0.32, 0.5);
+        vec2 bl = vec2(-0.32, -0.5);
+        vec2 br = vec2(0.32, -0.5);
+        float d;
+        if (axis < 0.5) {
+            d = min(axisSegmentDistance(p, tl, br), axisSegmentDistance(p, bl, tr));
+        } else if (axis < 1.5) {
+            d = min(min(axisSegmentDistance(p, tl, vec2(0.0)),
+                        axisSegmentDistance(p, tr, vec2(0.0))),
+                        axisSegmentDistance(p, vec2(0.0), vec2(0.0, -0.5)));
+        } else {
+            d = min(min(axisSegmentDistance(p, tl, tr), axisSegmentDistance(p, tr, bl)),
+                        axisSegmentDistance(p, bl, br));
+        }
+        return d - 0.09;
+    }
+
+    void material(inout MaterialInputs material) {
+        prepareMaterial(material);
+        vec2 p = getUV0();
+        // Positive X encodes a disk/ring, negative X a line, zero a glyph.
+        vec2 shape = getUV1();
+        float distanceToEdge;
+        if (shape.x > 0.0) {
+            float radius = length(p);
+            distanceToEdge = radius - shape.x;
+            if (shape.y >= 0.0) {
+                distanceToEdge = max(distanceToEdge, shape.y - radius);
+            }
+        } else if (shape.x < 0.0) {
+            vec2 q = abs(p) - vec2(-shape.x, shape.y);
+            distanceToEdge = length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0);
+        } else {
+            distanceToEdge = axisGlyphDistance(p, shape.y);
+        }
+        // One physical pixel of coverage transition, independent of scene AA.
+        float pixelWidth = max(length(vec2(dFdx(p.x), dFdy(p.x))),
+                               length(vec2(dFdx(p.y), dFdy(p.y))));
+        float coverage = clamp(0.5 - distanceToEdge / max(pixelWidth, 0.0001), 0.0, 1.0);
+        material.baseColor = getColor();
+        material.baseColor.a *= coverage;
+        material.baseColor.rgb *= material.baseColor.a;
+    }
+}

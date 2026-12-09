@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:MdlViewer.ViewModels"
+             xmlns:cc="clr-namespace:MdlViewer.Views"
+             x:Class="MdlViewer.Views.ModelListView"
+             x:DataType="vm:ModelListViewModel"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
+  <TreeView ItemsSource="{Binding Nodes}"
+    SelectionMode="Single"
+    SelectedItem="{Binding SelectedNode}"
+            >
+    <TreeView.Styles>
+      <Style Selector="TreeViewItem">
+        <Setter Property="ContextMenu">
+          <ContextMenu>
+            <MenuItem x:DataType="vm:ModelNode" Header="Zoom To" Command="{Binding ZoomToCommand}"/>
+            <MenuItem x:DataType="vm:ModelNode" Header="Remove" Command="{Binding RemoveCommand}"/>
+          </ContextMenu>
+        </Setter>
+      </Style>
+    </TreeView.Styles>
+    <TreeView.ItemTemplate>
+      <TreeDataTemplate>
+        <StackPanel Orientation="Horizontal">
+          <CheckBox IsChecked="{Binding Visible}"/>
+          <TextBlock VerticalAlignment="Center" Text="{Binding Name}"/>
+        </StackPanel>
+      </TreeDataTemplate>
+    </TreeView.ItemTemplate> 
+  </TreeView>
+</UserControl>
