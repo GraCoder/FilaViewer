@@ -7,6 +7,7 @@
 #include <ktxreader/Ktx1Reader.h>
 #include <gltfio/AssetLoader.h>
 #include <gltfio/MaterialProvider.h>
+#include <gltfio/materials/uberarchive.h>
 #include <gltfio/ResourceLoader.h>
 #include <gltfio/Animator.h>
 #include <utils/Path.h>
@@ -47,7 +48,8 @@ bool GltfNode::build(FTScene *scene)
     return false;
   auto *engine = scene->engine();
   _engine = engine;
-  _materials = createJitShaderProvider(engine);
+  _materials = createUbershaderProvider(engine, UBERARCHIVE_DEFAULT_DATA,
+      UBERARCHIVE_DEFAULT_SIZE);
   _loader = AssetLoader::create({engine, _materials});
   _asset = _loader->createAsset(_data.data(), _data.size());
   _data.clear();

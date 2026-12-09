@@ -141,8 +141,9 @@ set(filament_libs
   ${filament_dir}/lib/x86_64/filament-iblprefilter.lib
   ${filament_dir}/lib/x86_64/smol-v.lib
   ${filament_dir}/lib/x86_64/utils.lib
-  ${filament_dir}/lib/x86_64/gltfio.lib
   ${filament_dir}/lib/x86_64/gltfio_core.lib
+  ${filament_dir}/lib/x86_64/uberarchive.lib
+  ${filament_dir}/lib/x86_64/uberzlib.lib
   ${filament_dir}/lib/x86_64/shaders.lib
   ${filament_dir}/lib/x86_64/dracodec.lib
   ${filament_dir}/lib/x86_64/image.lib
