@@ -204,14 +204,16 @@ void FTWin::pollEvents()
   constexpr int max_event = 8;
   SDL_Event events[max_event];
 
-  int refresh_count = 0;
-  uint64_t frame_count = 0;
-  auto frame_reset = [&refresh_count]() { refresh_count = 600; };
+  constexpr uint32_t idleAfterMs = 3000;
+  constexpr uint32_t idleIntervalMs = 1000 / 5;
+  constexpr uint32_t activeIntervalMs = 1000 / 120;
+  uint64_t frameCount = 0, submitted = 0;
+  uint64_t lastActivity = SDL_GetTicks(), fpsTimeStamp = lastActivity;
 
   while (true) {
     int event_count = 0;
-    uint64_t time_stamp = SDL_GetTicks();
-    const Frame frame{time_stamp, ++frame_count};
+    const uint64_t timeStamp = SDL_GetTicks();
+    const Frame frame{timeStamp, ++frameCount};
     _renderc->beginFrame(frame); operFrame(frame);
     while (event_count < max_event && SDL_PollEvent(&events[event_count])) ++event_count;
     for (int i = 0; i < event_count; i++) {
@@ -232,15 +234,11 @@ void FTWin::pollEvents()
       case SDL_EVENT_KEY_DOWN:
       case SDL_EVENT_KEY_UP:
       case SDL_EVENT_TEXT_INPUT:
-      case SDL_EVENT_MOUSE_WHEEL: {
-        frame_reset();
-        if (_renderc->handleGuiEvent(event)) continue;
-        break;
-      }
+      case SDL_EVENT_MOUSE_WHEEL:
       case SDL_EVENT_MOUSE_BUTTON_DOWN:
       case SDL_EVENT_MOUSE_BUTTON_UP:
       case SDL_EVENT_MOUSE_MOTION: {
-        frame_reset();
+        lastActivity = timeStamp;
         if (_renderc->handleGuiEvent(event)) continue;
         break;
       }
@@ -249,6 +247,7 @@ void FTWin::pollEvents()
         break;
       }
       case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: {
+        lastActivity = timeStamp;
         int pixelWidth = 0, pixelHeight = 0;
         if (SDL_GetWindowSizeInPixels(_window, &pixelWidth, &pixelHeight) && pixelWidth > 0 && pixelHeight > 0) {
           resize(pixelWidth, pixelHeight);
@@ -258,7 +257,7 @@ void FTWin::pollEvents()
       }
       case SDL_EVENT_WINDOW_EXPOSED:
       case SDL_EVENT_WINDOW_SHOWN: {
-        frame_reset();
+        lastActivity = timeStamp;
         break;
       }
       default:
@@ -269,39 +268,36 @@ void FTWin::pollEvents()
         _manip->handle(_view.get(), &event);
     }
 
-    --refresh_count;
     _renderc->execute();
 
     {
-      _manip->process(time_stamp);
+      _manip->process(timeStamp);
       {
         tg::vec3d eye, target, up;
         _manip->getLookAt(eye, target, up);
         _view->lookAt(eye, target, up);
       }
 
-      view()->scene()->process(time_stamp);
+      view()->scene()->process(timeStamp);
       _winc->execute();
     }
 
-    if (1) {
-      static uint64_t fpsTimeStamp = time_stamp;
-      static uint64_t fpsFrameStamp = frame_count;
-      if (time_stamp - fpsTimeStamp > 1000) {
-        _fps = (frame_count - fpsFrameStamp) / double(time_stamp - fpsTimeStamp) * 1000.0;
-        fpsTimeStamp = time_stamp;
-        fpsFrameStamp = frame_count;
-      }
+    if (timeStamp - fpsTimeStamp >= 1000) {
+      _fps = submitted * 1000.0f / (timeStamp - fpsTimeStamp);
+      fpsTimeStamp = timeStamp;
+      submitted = 0;
     }
 
     _view->setDisplayScale(SDL_GetWindowDisplayScale(_window));
-    _renderc->endFrame(*_view);
+    if (_renderc->endFrame(*_view)) ++submitted;
 
-    {
-      double frameInterval = refresh_count > 0 ? 1000.0 / 120.0 : 1000.0 / 5.0;
-      uint64_t interval = SDL_GetTicks() - time_stamp;
-      if (interval < frameInterval)
-        SDL_Delay(static_cast<uint32_t>(frameInterval - interval));
+    const uint64_t elapsedMs = SDL_GetTicks() - timeStamp;
+    if (timeStamp - lastActivity < idleAfterMs) {
+      if (elapsedMs < activeIntervalMs)
+        SDL_Delay(static_cast<Uint32>(activeIntervalMs - elapsedMs));
+    } else {
+      if (elapsedMs < idleIntervalMs)
+        SDL_WaitEventTimeout(nullptr, static_cast<Sint32>(idleIntervalMs - elapsedMs));
     }
   }
 end:

@@ -74,14 +74,16 @@ void RenderContext::beginFrame(const Frame &frame)
   if (_gui) _gui->beginFrame(frame);
 }
 
-void RenderContext::endFrame(FTView &view)
+bool RenderContext::endFrame(FTView &view)
 {
   if (_gui) _gui->endFrame();
   if (_renderer->beginFrame(_swapchain)) {
     view.render(_renderer);
     if (_guiView) _renderer->render(_guiView);
     _renderer->endFrame();
+    return true;
   }
+  return false;
 }
 
 void RenderContext::release()

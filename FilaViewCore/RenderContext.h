@@ -27,7 +27,7 @@ public:
   void resize(uint32_t width, uint32_t height);
   void execute();
   void beginFrame(const Frame &frame);
-  void endFrame(FTView &view);
+  bool endFrame(FTView &view);
   void release();
 
 private:

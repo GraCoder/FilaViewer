@@ -26,7 +26,7 @@ void DefaultGuiOperator::newFrame(TView *view, const Frame &frame)
   ImGui::SetNextWindowSize(ImVec2(300, 160), ImGuiCond_FirstUseEver);
   ImGui::SetNextWindowPos(ImVec2(16, 16), ImGuiCond_FirstUseEver);
   if (ImGui::Begin("Panel")) {
-    ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+    ImGui::Text("Render FPS: %.1f", static_cast<FTWin &>(_win).renderFps());
     ImGui::BeginDisabled(dialogOpen);
     if (ImGui::Button("Open File")) {
       static const SDL_DialogFileFilter filters[] = {

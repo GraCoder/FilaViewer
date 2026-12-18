@@ -31,6 +31,7 @@ public:
   uint64_t exec(bool thread);
 
   SDL_Window *window() { return _window; }
+  float renderFps() const { return _fps; }
 
   FTView *view(int id = 0) override { return _view.get(); }
 
