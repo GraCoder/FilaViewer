@@ -43,7 +43,28 @@ void RenderContext::setupGui(uint32_t width, uint32_t height,
   io.ClipboardUserData = nullptr;
 }
 
-bool RenderContext::handleGuiEvent(const SDL_Event &event)
+void RenderContext::resize(uint32_t width, uint32_t height)
+{
+  if (_gui) _gui->setDisplaySize(width, height);
+  if (_guiView) _guiView->setViewport({0, 0, width, height});
+}
+
+void RenderContext::release()
+{
+  if (!_engine) return;
+  delete _gui;
+  _gui = nullptr;
+  _engine->destroy(_guiView);
+  _guiView = nullptr;
+  _engine->destroy(_renderer);
+  _renderer = nullptr;
+  _engine->destroy(_swapchain);
+  _swapchain = nullptr;
+  filament::Engine::destroy(_engine);
+  _engine = nullptr;
+}
+
+bool RenderContext::guiEvent(const SDL_Event &event)
 {
   if (!_gui) return false;
   switch (event.type) {
@@ -56,12 +77,6 @@ bool RenderContext::handleGuiEvent(const SDL_Event &event)
   case SDL_EVENT_MOUSE_MOTION: return _gui->mouseMove(event.motion);
   default: return false;
   }
-}
-
-void RenderContext::resize(uint32_t width, uint32_t height)
-{
-  if (_gui) _gui->setDisplaySize(width, height);
-  if (_guiView) _guiView->setViewport({0, 0, width, height});
 }
 
 void RenderContext::execute()
@@ -86,18 +101,16 @@ bool RenderContext::endFrame(FTView &view)
   return false;
 }
 
-void RenderContext::release()
+double RenderContext::gpuTime() const 
 {
-  if (!_engine) return;
-  delete _gui;
-  _gui = nullptr;
-  _engine->destroy(_guiView);
-  _guiView = nullptr;
-  _engine->destroy(_renderer);
-  _renderer = nullptr;
-  _engine->destroy(_swapchain);
-  _swapchain = nullptr;
-  filament::Engine::destroy(_engine);
-  _engine = nullptr;
+  int samples = 0; double totalNs = 0;
+  for (const auto &info : _renderer->getFrameInfoHistory(8)) {
+    if (info.gpuFrameDuration <= 0)
+      continue;
+    totalNs += info.gpuFrameDuration;
+    ++samples;
+  }
+  return samples ? totalNs / samples / 1e6 : 0.0;
 }
+
 } // namespace fv

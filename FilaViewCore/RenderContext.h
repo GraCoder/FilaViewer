@@ -20,15 +20,19 @@ class FILAVIEWCORE_EXPORT RenderContext {
 public:
   RenderContext();
   ~RenderContext();
+
   void initialize(void *window, FTView &view, uint32_t width, uint32_t height);
-  void setupGui(uint32_t width, uint32_t height,
-                void (*setClipboard)(void *, const char *), const char *(*getClipboard)(void *));
-  bool handleGuiEvent(const SDL_Event &event);
+  void setupGui(uint32_t width, uint32_t height, void (*setClipboard)(void *, const char *), const char *(*getClipboard)(void *));
   void resize(uint32_t width, uint32_t height);
+  void release();
+
+  bool guiEvent(const SDL_Event &event);
   void execute();
+
   void beginFrame(const Frame &frame);
   bool endFrame(FTView &view);
-  void release();
+
+  double gpuTime() const;
 
 private:
   filament::Engine *_engine = nullptr;

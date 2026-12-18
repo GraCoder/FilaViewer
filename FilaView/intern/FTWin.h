@@ -31,7 +31,8 @@ public:
   uint64_t exec(bool thread);
 
   SDL_Window *window() { return _window; }
-  float renderFps() const { return _fps; }
+  double gpuTime() const { return _gpuTime; }
+  float  renderFps() const { return _fps; }
 
   FTView *view(int id = 0) override { return _view.get(); }
 
@@ -62,6 +63,7 @@ private:
   uint64_t _winid = 0;
 
   float _fps = 0;
+  double _gpuTime = 0;
 
   std::shared_ptr<FTView> _view = nullptr;
   std::unique_ptr<std::thread> _thread;

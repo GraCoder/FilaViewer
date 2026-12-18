@@ -23,10 +23,17 @@ void DefaultGuiOperator::newFrame(TView *view, const Frame &frame)
   if (!file.empty())
     static_cast<FTView *>(view)->scene()->loadModel(file, 1.0f);
 
-  ImGui::SetNextWindowSize(ImVec2(300, 160), ImGuiCond_FirstUseEver);
+  ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
   ImGui::SetNextWindowPos(ImVec2(16, 16), ImGuiCond_FirstUseEver);
   if (ImGui::Begin("Panel")) {
-    ImGui::Text("Render FPS: %.1f", static_cast<FTWin &>(_win).renderFps());
+    const auto &win = static_cast<FTWin &>(_win);
+    ImGui::Text("Render FPS: %.1f", win.renderFps());
+    if (const double ms = win.gpuTime(); ms > 0) {
+      ImGui::Text("GPU Time: %.3f ms", ms);
+      ImGui::Text("GPU FPS (est.): %.1f", 1000.0 / ms);
+    } else {
+      ImGui::TextUnformatted("GPU Time: N/A\nGPU FPS (est.): N/A");
+    }
     ImGui::BeginDisabled(dialogOpen);
     if (ImGui::Button("Open File")) {
       static const SDL_DialogFileFilter filters[] = {

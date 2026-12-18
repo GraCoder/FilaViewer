@@ -239,7 +239,7 @@ void FTWin::pollEvents()
       case SDL_EVENT_MOUSE_BUTTON_UP:
       case SDL_EVENT_MOUSE_MOTION: {
         lastActivity = timeStamp;
-        if (_renderc->handleGuiEvent(event)) continue;
+        if (_renderc->guiEvent(event)) continue;
         break;
       }
       case SDL_EVENT_DROP_FILE: {
@@ -284,6 +284,7 @@ void FTWin::pollEvents()
 
     if (timeStamp - fpsTimeStamp >= 1000) {
       _fps = submitted * 1000.0f / (timeStamp - fpsTimeStamp);
+      _gpuTime = submitted ? _renderc->gpuTime() : 0.0;
       fpsTimeStamp = timeStamp;
       submitted = 0;
     }
