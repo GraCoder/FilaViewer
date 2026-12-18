@@ -25,6 +25,7 @@ void RenderContext::initialize(void *window, FTView &view, uint32_t width, uint3
   _swapchain = _engine->createSwapChain(window, SwapChain::CONFIG_HAS_STENCIL_BUFFER);
   _renderer = _engine->createRenderer();
   if (!_swapchain || !_renderer) throw std::runtime_error("Filament renderer creation failed.");
+  _renderer->setClearOptions({.clearColor = {0, 0, 0, 1}, .clear = true});
   resize(width, height);
 }
 

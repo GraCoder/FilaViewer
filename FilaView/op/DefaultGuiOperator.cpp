@@ -55,6 +55,9 @@ void DefaultGuiOperator::newFrame(TView *view, const Frame &frame)
           static_cast<int>(sizeof(filters) / sizeof(filters[0])), nullptr, false);
     }
     ImGui::EndDisabled();
+    ImGui::SameLine();
+    if (ImGui::Button("Clear"))
+      static_cast<FTView *>(view)->scene()->clearModels();
     if (!error.empty()) ImGui::TextWrapped("%s", error.c_str());
     if (ImGui::Button("Add Cube")) {
       constexpr std::string_view command = R"({"Name":"AddCube","Rad":5.0})";

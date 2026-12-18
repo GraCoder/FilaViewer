@@ -178,6 +178,15 @@ void FTScene::removeModel(int id)
   _nodes.erase(iter);
 }
 
+void FTScene::clearModels()
+{
+  _context->post([this] {
+    while (!_nodes.empty())
+      removeModel(_nodes.begin()->first);
+    return 0;
+  });
+}
+
 void FTScene::addNode(const std::shared_ptr<Node> &node)
 {
   node->build(_engine, _default_material);
@@ -283,7 +292,7 @@ void FTScene::initialize(filament::Engine *engine)
   }
 
   // setEnvironment();
-  setEnvironment("C:\\Users\\t\\dev\\0\\filament\\samples\\assets\\ibl\\lightroom_14b\\lightroom_14b");
+  setEnvironment("D:/04_Dev/0/filament/install/bin/assets/ibl/lightroom_14b/lightroom_14b");
   // setEnvironment("D:\\49_temp\\engine\\examples\\assets\\hdri\\hdri");
   // setEnvironment("D:\\06_Test\\godot\\gd_material\\materials\\texture\\background\\background");
 }

@@ -56,6 +56,7 @@ public:
 public:
   void showModel(int id, bool show);
   void removeModel(int id);
+  void clearModels();
 
   void addNode(const std::shared_ptr<Node> &node);
   std::shared_ptr<Node> findNode(uint32_t ent);

@@ -68,7 +68,7 @@ ImGuiHelper::ImGuiHelper(Engine *engine, filament::View *view, ImGuiContext *imG
   _entity = em.create();
   mScene->addEntity(_entity);
 
-  ImGui::StyleColorsDark();
+  ImGui::StyleColorsLight();
 }
 
 ImGuiHelper::~ImGuiHelper()

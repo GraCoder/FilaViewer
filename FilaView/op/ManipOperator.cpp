@@ -179,7 +179,7 @@ bool ManipOperator::mouseMove(TView *view, const SDL_MouseMotionEvent &motion)
 
 bool ManipOperator::mouseWheel(TView *view, const SDL_MouseWheelEvent &wheel)
 {
-  float scale = 1.f + wheel.y * 0.2f;
+  float scale = 1.f + -wheel.y * 0.2f;
   scale = tg::clamp(scale, 0.1f, 1e6f);
   _distance *= scale;
   auto *ftView = static_cast<FTView *>(view);
